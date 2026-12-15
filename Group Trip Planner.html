@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Trip Planner</title>
+    <!-- Load Tailwind CSS for clean, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen py-6 px-4 sm:py-10">
+
+    <!-- Main Container -->
+    <div class="max-w-3xl mx-auto space-y-6">
+
+        <!-- Header -->
+        <header class="text-center space-y-1.5">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 mb-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Group Trip Planner</h1>
+            <p class="text-sm sm:text-base text-slate-500">Collect RSVPs and vote on where to go next.</p>
+        </header>
+
+        <!-- 1. Response Form Card -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4">Add Your Response</h2>
+            <form id="tripForm" class="space-y-5" novalidate>
+                
+                <!-- Participant Name -->
+                <div>
+                    <label for="participantName" class="block text-sm font-medium text-slate-700 mb-1.5">Your Name</label>
+                    <input 
+                        type="text" 
+                        id="participantName" 
+                        placeholder="e.g., Alex" 
+                        required
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition"
+                    >
+                </div>
+
+                <!-- 3-Button RSVP Toggle -->
+                <div>
+                    <span class="block text-sm font-medium text-slate-700 mb-1.5">Are you in?</span>
+                    <div class="grid grid-cols-3 gap-2.5" role="group" aria-label="RSVP Status">
+                        <button 
+                            type="button" 
+                            data-rsvp="Yes"
+                            class="rsvp-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700"
+                        >
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Yes
+                        </button>
+                        <button 
+                            type="button" 
+                            data-rsvp="Maybe"
+                            class="rsvp-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 border-slate-200 bg-white text-slate-600 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-700"
+                        >
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            Maybe
+                        </button>
+                        <button 
+                            type="button" 
+                            data-rsvp="No"
+                            class="rsvp-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700"
+                        >
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            No
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proposed Location Input with Datalist -->
+                <div>
+                    <label for="proposedLocation" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Proposed Location <span class="text-slate-400 font-normal">(pick existing or type new)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="proposedLocation" 
+                        list="locationSuggestions" 
+                        placeholder="e.g., Goa, Manali, Coorg..." 
+                        autocomplete="off"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition"
+                    >
+                    <datalist id="locationSuggestions"></datalist>
+                </div>
+
+                <!-- Inline Validation Message -->
+                <p id="formError" class="hidden text-sm text-rose-600 font-medium"></p>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer"
+                >
+                    Submit Response
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. Live Analysis Dashboard -->
+        <section class="space-y-4">
+            
+            <!-- Most Proposed Location Highlight Card -->
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-2xl shadow-sm p-5 sm:p-6 text-white">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1">Most Proposed Location</p>
+                        <h3 id="winningLocation" class="text-xl sm:text-2xl font-bold tracking-tight">No votes yet</h3>
+                        <p id="winningVotes" class="text-sm text-indigo-100 mt-1">Submit a location above to start tracking.</p>
+                    </div>
+                    <div class="shrink-0 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick RSVP Summary Counters -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 text-center">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600">Yes</p>
+                    <p id="countYes" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 text-center">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-amber-600">Maybe</p>
+                    <p id="countMaybe" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 text-center">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">No</p>
+                    <p id="countNo" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Location Ranking Bar Chart -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                <h2 class="text-base font-semibold text-slate-900 mb-4">Location Rankings</h2>
+                <div id="locationChart" class="space-y-3">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Responses List -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-semibold text-slate-900">Responses</h2>
+                    <span id="totalResponsesBadge" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button 
+                        id="copySummaryBtn" 
+                        type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        Copy Summary
+                    </button>
+                    <button 
+                        id="resetAllBtn" 
+                        type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                    >
+                        Reset All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responses List Container -->
+            <div id="responsesList" class="divide-y divide-slate-100">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Custom Reset Confirmation Modal (No browser confirm()) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Reset all responses?</h3>
+            <p class="text-sm text-slate-600">This will permanently clear all submitted RSVPs and location votes from this browser.</p>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+                <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">Yes, Reset All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity duration-200">
+        Copied to clipboard!
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Storage key for localStorage persistence
+        const STORAGE_KEY = 'group_trip_planner_responses_v1';
+
+        // Application state
+        let responses = [];
+        let selectedRsvp = 'Yes'; // Default RSVP selection
+        let toastTimeout = null;
+
+        // DOM Elements
+        const tripForm = document.getElementById('tripForm');
+        const nameInput = document.getElementById('participantName');
+        const locationInput = document.getElementById('proposedLocation');
+        const locationSuggestions = document.getElementById('locationSuggestions');
+        const formError = document.getElementById('formError');
+        const rsvpButtons = document.querySelectorAll('.rsvp-btn');
+
+        const winningLocationEl = document.getElementById('winningLocation');
+        const winningVotesEl = document.getElementById('winningVotes');
+        const countYesEl = document.getElementById('countYes');
+        const countMaybeEl = document.getElementById('countMaybe');
+        const countNoEl = document.getElementById('countNo');
+        const locationChartEl = document.getElementById('locationChart');
+        const responsesListEl = document.getElementById('responsesList');
+        const totalResponsesBadge = document.getElementById('totalResponsesBadge');
+
+        const copySummaryBtn = document.getElementById('copySummaryBtn');
+        const resetAllBtn = document.getElementById('resetAllBtn');
+        const resetModal = document.getElementById('resetModal');
+        const cancelResetBtn = document.getElementById('cancelResetBtn');
+        const confirmResetBtn = document.getElementById('confirmResetBtn');
+        const toastEl = document.getElementById('toast');
+
+        /**
+         * Safely loads saved responses from localStorage.
+         */
+        function loadResponses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        responses = parsed;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load from localStorage:', err);
+                responses = [];
+            }
+        }
+
+        /**
+         * Safely saves current responses to localStorage.
+         */
+        function saveResponses() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(responses));
+            } catch (err) {
+                console.error('Failed to save to localStorage:', err);
+            }
+        }
+
+        /**
+         * Updates the visual active state of the 3-button RSVP toggle.
+         * @param {string} status - 'Yes', 'Maybe', or 'No'
+         */
+        function setRsvpSelection(status) {
+            selectedRsvp = status;
+            rsvpButtons.forEach(btn => {
+                const val = btn.getAttribute('data-rsvp');
+                // Reset base classes
+                btn.className = 'rsvp-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer ';
+                
+                if (val === selectedRsvp) {
+                    if (val === 'Yes') {
+                        btn.className += 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20';
+                    } else if (val === 'Maybe') {
+                        btn.className += 'border-amber-500 bg-amber-50 text-amber-800 ring-2 ring-amber-500/20';
+                    } else {
+                        btn.className += 'border-rose-500 bg-rose-50 text-rose-800 ring-2 ring-rose-500/20';
+                    }
+                } else {
+                    btn.className += 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+                }
+            });
+        }
+
+        /**
+         * Analyzes all submitted locations (case-insensitive & trimmed).
+         * Returns an array of { display: string, count: number } sorted by count descending.
+         */
+        function analyzeLocations() {
+            const map = new Map();
+
+            responses.forEach(entry => {
+                const rawLoc = (entry.location || '').trim();
+                if (!rawLoc) return;
+
+                const key = rawLoc.toLowerCase();
+                if (!map.has(key)) {
+                    // Store the first submitted casing as the display label
+                    map.set(key, { display: rawLoc, count: 1 });
+                } else {
+                    map.get(key).count += 1;
+                }
+            });
+
+            return Array.from(map.values()).sort((a, b) => {
+                if (b.count !== a.count) return b.count - a.count;
+                return a.display.localeCompare(b.display);
+            });
+        }
+
+        /**
+         * Escapes HTML special characters to prevent XSS when rendering user input.
+         * @param {string} str
+         * @returns {string}
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /**
+         * Renders the entire dashboard, datalist, and responses list.
+         */
+        function render() {
+            // 1. RSVP Counts
+            let yesCount = 0;
+            let maybeCount = 0;
+            let noCount = 0;
+
+            responses.forEach(r => {
+                if (r.rsvp === 'Yes') yesCount++;
+                else if (r.rsvp === 'Maybe') maybeCount++;
+                else if (r.rsvp === 'No') noCount++;
+            });
+
+            countYesEl.textContent = yesCount;
+            countMaybeEl.textContent = maybeCount;
+            countNoEl.textContent = noCount;
+            totalResponsesBadge.textContent = responses.length;
+
+            // 2. Location Analysis & Winner Card
+            const rankedLocations = analyzeLocations();
+
+            // Update datalist suggestions so users can pick existing locations
+            locationSuggestions.innerHTML = rankedLocations
+                .map(loc => `<option value="${escapeHtml(loc.display)}"></option>`)
+                .join('');
+
+            if (rankedLocations.length === 0) {
+                winningLocationEl.textContent = 'No locations yet';
+                winningVotesEl.textContent = 'Submit a location above to start tracking.';
+            } else {
+                const topCount = rankedLocations[0].count;
+                const winners = rankedLocations.filter(loc => loc.count === topCount);
+                const winnerNames = winners.map(w => w.display).join(' & ');
+                const voteLabel = topCount === 1 ? 'vote' : 'votes';
+
+                winningLocationEl.textContent = winnerNames;
+                winningVotesEl.textContent = winners.length > 1
+                    ? `Tied for 1st with ${topCount} ${voteLabel} each`
+                    : `Leading with ${topCount} ${voteLabel}`;
+            }
+
+            // 3. Location Ranking Horizontal Bar Chart
+            if (rankedLocations.length === 0) {
+                locationChartEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-3">Proposed locations will be ranked here.</p>`;
+            } else {
+                const maxVotes = rankedLocations[0].count;
+                locationChartEl.innerHTML = rankedLocations.map((loc, index) => {
+                    const percent = Math.round((loc.count / maxVotes) * 100);
+                    const isLeader = loc.count === maxVotes;
+                    const barColor = isLeader ? 'bg-indigo-600' : 'bg-slate-300';
+                    const voteText = loc.count === 1 ? '1 vote' : `${loc.count} votes`;
+
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="font-medium text-slate-800 truncate pr-2">
+                                    ${index + 1}. ${escapeHtml(loc.display)}
+                                </span>
+                                <span class="text-xs font-semibold text-slate-500 shrink-0">${voteText}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Responses List
+            if (responses.length === 0) {
+                responsesListEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">No responses yet. Be the first to RSVP!</p>`;
+            } else {
+                responsesListEl.innerHTML = responses.map(entry => {
+                    let badgeClass = 'bg-emerald-100 text-emerald-800';
+                    if (entry.rsvp === 'Maybe') badgeClass = 'bg-amber-100 text-amber-800';
+                    if (entry.rsvp === 'No') badgeClass = 'bg-rose-100 text-rose-800';
+
+                    const locationHtml = entry.location
+                        ? `<span class="text-xs text-slate-500 flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                ${escapeHtml(entry.location)}
+                           </span>`
+                        : `<span class="text-xs text-slate-400 italic">No location proposed</span>`;
+
+                    return `
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(entry.name)}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">
+                                        ${entry.rsvp}
+                                    </span>
+                                </div>
+                                <div class="mt-1">${locationHtml}</div>
+                            </div>
+                            <button 
+                                type="button" 
+                                onclick="removeResponse('${entry.id}')" 
+                                aria-label="Remove ${escapeHtml(entry.name)}"
+                                class="shrink-0 p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        /**
+         * Displays a brief toast notification at the bottom of the screen.
+         * @param {string} message
+         */
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 2400);
+        }
+
+        /**
+         * Removes a single response by its unique ID.
+         * @param {string} id
+         */
+        window.removeResponse = function(id) {
+            responses = responses.filter(r => r.id !== id);
+            saveResponses();
+            render();
+        };
+
+        /**
+         * Generates a clean text summary and copies it to the clipboard.
+         */
+        function copySummaryToClipboard() {
+            const yesCount = responses.filter(r => r.rsvp === 'Yes').length;
+            const maybeCount = responses.filter(r => r.rsvp === 'Maybe').length;
+            const noCount = responses.filter(r => r.rsvp === 'No').length;
+            const ranked = analyzeLocations();
+
+            let winnerLine = 'Top Location: None yet';
+            if (ranked.length > 0) {
+                const topCount = ranked[0].count;
+                const winners = ranked.filter(l => l.count === topCount).map(l => l.display).join(' & ');
+                winnerLine = `Top Location: ${winners} (${topCount} ${topCount === 1 ? 'vote' : 'votes'})`;
+            }
+
+            const lines = [
+                'Group Trip Planner Summary',
+                '--------------------------',
+                winnerLine,
+                `RSVPs: Yes (${yesCount}) | Maybe (${maybeCount}) | No (${noCount})`
+            ];
+
+            if (ranked.length > 1) {
+                lines.push('');
+                lines.push('All Proposed Locations:');
+                ranked.forEach((loc, i) => {
+                    lines.push(`${i + 1}. ${loc.display} (${loc.count})`);
+                });
+            }
+
+            const summaryText = lines.join('\n');
+
+            // Use temporary textarea + execCommand('copy') for reliable iFrame support
+            const textarea = document.createElement('textarea');
+            textarea.value = summaryText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Summary copied to clipboard!');
+            } catch (err) {
+                showToast('Could not copy summary.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- Event Listeners ---
+
+        // RSVP button clicks
+        rsvpButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setRsvpSelection(btn.getAttribute('data-rsvp'));
+            });
+        });
+
+        // Form submission
+        tripForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const location = locationInput.value.trim();
+
+            if (!name) {
+                formError.textContent = 'Please enter your name.';
+                formError.classList.remove('hidden');
+                nameInput.focus();
+                return;
+            }
+
+            formError.classList.add('hidden');
+
+            const newEntry = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name,
+                rsvp: selectedRsvp,
+                location
+            };
+
+            // Add newest response to the top
+            responses.unshift(newEntry);
+            saveResponses();
+            render();
+
+            // Reset form inputs
+            nameInput.value = '';
+            locationInput.value = '';
+            setRsvpSelection('Yes');
+            showToast('Response added!');
+        });
+
+        // Copy Summary button
+        copySummaryBtn.addEventListener('click', copySummaryToClipboard);
+
+        // Reset All modal controls
+        resetAllBtn.addEventListener('click', () => {
+            if (responses.length === 0) {
+                showToast('Nothing to reset.');
+                return;
+            }
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+        });
+
+        cancelResetBtn.addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+        });
+
+        confirmResetBtn.addEventListener('click', () => {
+            responses = [];
+            saveResponses();
+            render();
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+            showToast('All responses cleared.');
+        });
+
+        // Close modal when clicking backdrop
+        resetModal.addEventListener('click', (e) => {
+            if (e.target === resetModal) {
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+            }
+        });
+
+        // Initialize app on load
+        loadResponses();
+        setRsvpSelection('Yes');
+        render();
+    </script>
+</body>
+</html>
